@@ -93,6 +93,7 @@
     {% endif %}
     <div class="prose">
       {{ page.content | safe }}
+      {% if page.extra.source_url %}{% include "source_embeds.html" %}{% endif %}
     </div>
   </article>
 {% endblock content %}

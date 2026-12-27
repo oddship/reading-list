@@ -1,0 +1,25 @@
+{# Supplement explicit shortcodes with media from the note's link metadata. #}
+{% set links = [page.extra.source_url, page.extra.saved_link | default(value=""), page.extra.related_url | default(value="")] %}
+{% if page.extra.related_urls %}{% set links = links | concat(with=page.extra.related_urls) %}{% endif %}
+{% set seen = [] %}
+{% for link in links %}
+  {% set tweet = '^https?://(?:(?:www|mobile)\.)?(?:x|twitter)\.com/(?:[A-Za-z0-9_]+|i/web)/status/([0-9]+)(?:[/?#].*)?$' %}
+  {% set video = '^https?://(?:(?:www|m)\.)?(?:youtu\.be/|youtube\.com/(?:watch\?(?:[^#]*&)?v=|(?:embed|shorts|live)/))([A-Za-z0-9_-]{11})(?:[?&#/].*)?$' %}
+  {% if link is matching(tweet) %}
+    {% set id = link | regex_replace(pattern=tweet, rep="$1") %}
+    {% set marker = 'data-tweet-id="' ~ id ~ '"' %}
+    {% if marker not in seen and marker not in page.content %}
+      {% set url = "https://x.com/i/status/" ~ id %}
+      {% include "shortcodes/tweet.html" %}
+      {% set_global seen = seen | concat(with=marker) %}
+    {% endif %}
+  {% elif link is matching(video) %}
+    {% set id = link | regex_replace(pattern=video, rep="$1") %}
+    {% set marker = '/embed/' ~ id %}
+    {% if marker not in seen and marker not in page.content %}
+      {% set url = "https://www.youtube.com/watch?v=" ~ id %}
+      {% include "shortcodes/youtube.html" %}
+      {% set_global seen = seen | concat(with=marker) %}
+    {% endif %}
+  {% endif %}
+{% endfor %}
