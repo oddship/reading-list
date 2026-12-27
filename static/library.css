@@ -1,0 +1,66 @@
+@font-face {font-family:'IBM Plex Mono';font-weight:400;font-display:swap;src:url('/vendor/ibm-plex-mono/400-normal.woff2') format('woff2')}
+@font-face {font-family:'IBM Plex Mono';font-weight:500;font-display:swap;src:url('/vendor/ibm-plex-mono/500-normal.woff2') format('woff2')}
+@font-face {font-family:'IBM Plex Mono';font-weight:600;font-display:swap;src:url('/vendor/ibm-plex-mono/600-normal.woff2') format('woff2')}
+@font-face {font-family:'IBM Plex Mono';font-weight:400;font-style:italic;font-display:swap;src:url('/vendor/ibm-plex-mono/400-italic.woff2') format('woff2')}
+
+.main-content {overflow-wrap:anywhere; min-width:0}
+.day,.story-meta,#results small {font-size:.8125rem; color:var(--c-text-secondary); font-weight:400}
+.day {margin:var(--space-8) 0 var(--space-4); padding-bottom:.5rem; border-bottom:1px solid var(--border)}
+.day:first-of-type {margin-top:0}
+.entry + .entry {margin-top:var(--space-6)}
+.entry h3 {margin:0; font-size:1.04rem; font-weight:600; line-height:1.45}
+.entry h3 a:hover,.topics a:hover,#results a:hover {color:var(--primary)}
+.entry small {display:block; color:var(--muted-foreground); font-size:.8rem; font-weight:400; margin:.2rem 0 .4rem}
+.entry p {font-size:.925rem; line-height:1.6; max-width:none}
+.note,.feature a:not(.badge),.more,.row>a {text-decoration:underline; text-underline-offset:.18em}
+.more {display:inline-block; margin:2rem 0 .5rem}
+.row,.story-footer,menu,.filters,dialog form {display:flex; align-items:center; gap:1rem}
+.row {justify-content:space-between; margin-bottom:var(--space-3)}
+.row :is(h1,h2) {margin:0}
+.row>a,.more {font-size:.875rem; flex-shrink:0}
+.content-container>button {margin-bottom:var(--space-6)}
+.story-footer,menu {flex-wrap:wrap}
+menu {list-style:none; padding:0; margin-top:2rem}
+.topics section {border-top:1px solid var(--border); padding:1rem 0; margin-top:1rem}
+.topics p {margin:.3rem 0}
+.feature h1 {font-size:clamp(1.35rem,4vw,2rem)}
+.hero-copy {color:var(--muted-foreground)}
+.prose {margin-top:2rem}
+.prose table,pre {display:block; overflow:auto}
+.source-links,.embed-card {margin:1.5rem 0; padding:1rem 0; border-block:1px solid var(--border); font-size:.9rem}
+.source-links h2 {font-size:1.1rem; margin:0 0 .5rem}
+.source-links th {width:11rem}
+.source-links :is(td,th) {white-space:normal; vertical-align:top}
+.embed-card__frame iframe {display:block; width:100%; aspect-ratio:16/9; border:none}
+.embed-consent {text-align:left; display:grid; gap:.6rem; height:auto; white-space:normal; padding:1rem}
+[data-x-loaded] .embed-consent {display:none}
+html:has(dialog[open]) {overflow:hidden}
+dialog {width:min(94%,680px); max-width:none; height:80dvh; padding:1.4rem}
+dialog[open] {display:flex; flex-direction:column}
+dialog input,dialog select {min-width:0; flex:1}
+.filters {margin:1rem 0}
+#status {font-size:.85rem; color:var(--muted-foreground)}
+#results {overflow:auto; overscroll-behavior:contain}
+#results a {display:block; padding:1rem .25rem; border-top:1px solid var(--border); overflow-wrap:anywhere}
+#results small {display:block; margin-bottom:.3rem}
+#results :focus-visible {outline-offset:-3px}
+@media(max-width:640px){
+  .source-links :is(th,td) {display:block; width:auto; padding:.2rem 0}
+  dialog {padding:.85rem; height:90dvh}
+  .filters {gap:.45rem; flex-wrap:wrap}
+}
+@media(max-width:520px){
+  .filters {display:grid; grid-template-columns:1fr auto}
+  #collection {grid-column:1/-1}
+  .header-content {gap:.4rem}
+}
+@media(max-width:360px){
+  .nav-brand {font-size:.85rem}
+}
+.content-container article {padding-block:0}
+@media(min-width:641px) and (max-width:740px){
+  .header-content {padding-inline:1.25rem; gap:.5rem; font-size:.875rem}
+  .header-nav {gap:.6rem}
+}
+dialog[open] > :is(form,.filters,#status) {flex-shrink:0; overflow:visible; padding:0}
+dialog[open] > #results {padding:0; min-height:0}

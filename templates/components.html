@@ -1,0 +1,36 @@
+{% macro label(name) -%}
+{% if name == 'ai-infra' %}AI Infra{% elif name == 'ai' %}AI{% elif name == 'llm-research' %}LLM Research{% else %}{{ name | replace(from='-',to=' ') | title }}{% endif %}
+{%- endmacro %}
+
+{# Prefer a concrete sentence from the note, falling back to its summary. #}
+{% macro excerpt(item) -%}
+  {% set body = item.content | striptags | replace(from="&amp;",to="&") | trim %}
+  {% set intro = body | trim_start_matches(pat="Intro") | trim_start_matches(pat="This week
+") | trim | split(pat="
+") | first %}
+  {% set summary = item.extra.why_it_matters | default(value=intro) %}
+  {% if body is containing("Gist:") %}
+    {% set gist = body | split(pat="Gist:") | nth(n=1) | trim | split(pat="
+") | first | split(pat=". ") | first %}
+    {% if gist | length >= 65 and gist | length <= 220 %}{% set clean = gist | trim_end_matches(pat=".") %}{% set summary = clean ~ "." %}{% endif %}
+  {% endif %}
+  {% set sentence = summary | split(pat=". ") | first %}
+  {% if sentence | length >= 65 and sentence != summary %}{{ sentence }}.{% else %}{{ summary | truncate(length=280) }}{% endif %}
+{%- endmacro %}
+
+{% macro entries(items) %}
+  {% set previous = "" %}
+  {% for item in items %}
+    {% set day = item.date | date(format="%Y-%m-%d") %}
+    {% if previous != day %}
+      <h2 class="day"><time datetime="{{ day }}">{{ item.date | date(format="%A, %-d %B %Y") }}</time></h2>
+      {% set_global previous = day %}
+    {% endif %}
+    <article class="entry">
+      <h3><a href="{% if item.extra.source_url %}{{ item.extra.source_url }}{% else %}{{ item.permalink }}{% endif %}">{{ item.title }}</a>
+        {% if item.extra.source_url %}<small>{{ item.extra.source_url | split(pat="/") | nth(n=2) | trim_start_matches(pat="www.") }} · <a class="note" href="{{ item.permalink }}" aria-label="Note on {{ item.title }}">Note</a></small>{% endif %}
+      </h3>
+      <p>{{ self::excerpt(item=item) }}</p>
+    </article>
+  {% endfor %}
+{% endmacro %}

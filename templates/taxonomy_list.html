@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Tags · {{ config.title }}{% endblock title %}
+{% import "components.html" as ui %}
+{% block title %}Topics · {{ config.title }}{% endblock title %}
 {% block social_meta %}
-  {% set social_title = "Tags · " ~ config.title %}
+  {% set social_title = "Topics · " ~ config.title %}
   {% set social_description = "Browse recurring themes across Rohan's curated reading notes: agents, AI infra, developer tools, LLM research, systems, security, org design, and other." %}
   <meta name="description" content="{{ social_description }}">
   <meta property="og:type" content="website">
@@ -18,46 +19,20 @@
   <meta name="twitter:image" content="{{ get_url(path='social-card.png') }}">
 {% endblock social_meta %}
 {% block content %}
-  <section class="hero">
-    <p class="kicker">Topic index</p>
-    <h1>Tags</h1>
-    <p class="hero-copy">A small set of recurring themes. Tags are for browsing, not provenance. Source type, import history, and domains belong in note metadata, not here.</p>
-    <div class="hero-actions">
-      <a href="{{ get_url(path='rss.xml') }}" class="button outline">All RSS</a>
-      <a href="{{ get_url(path='notes/rss.xml') }}" class="button outline">Notes RSS</a>
-      <a href="{{ get_url(path='digests/rss.xml') }}" class="button outline">Digests RSS</a>
-    </div>
-  </section>
-
-  <section class="magazine-section">
-    <div class="section-head">
-      <div>
-        <p class="kicker">Eight lanes</p>
-        <h2>Browse by theme</h2>
-        <p>The taxonomy is intentionally small. `Other` is a holding lane for items that do not fit yet; if it grows past 20 notes, it should be audited for a new reusable category or refiling into existing tags.</p>
-      </div>
-    </div>
-
-    <div class="story-list">
-      {% for term in terms %}
-        {% if term.name == 'agents' or term.name == 'ai-infra' or term.name == 'developer-tools' or term.name == 'llm-research' or term.name == 'org-design' or term.name == 'security' or term.name == 'systems' or term.name == 'other' %}
-          <article class="story">
-            <p class="story-meta">{{ term.pages | length }} note{% if term.pages | length != 1 %}s{% endif %} · <a href="{{ term.permalink }}rss.xml">RSS</a></p>
-            <h3><a href="{{ term.permalink }}">{% if term.name == 'ai-infra' %}AI Infra{% elif term.name == 'llm-research' %}LLM Research{% elif term.name == 'developer-tools' %}Developer Tools{% elif term.name == 'org-design' %}Org Design{% else %}{{ term.name | replace(from='-', to=' ') | title }}{% endif %}</a></h3>
-            <p class="story-summary">
-              {% if term.name == 'agents' %}Agent workflows, harnesses, memory, delegation, and the surrounding product patterns.
-              {% elif term.name == 'ai-infra' %}Serving, routing, GPU economics, model deployment, open weights, and execution substrates.
-              {% elif term.name == 'developer-tools' %}Languages, CLIs, editors, CI, DSLs, and tools that change how software gets built.
-              {% elif term.name == 'llm-research' %}Model architecture, training, evaluation, alignment, and research claims worth tracking.
-              {% elif term.name == 'org-design' %}Engineering culture, incentives, management systems, team practice, and institutional adaptation.
-              {% elif term.name == 'security' %}Trust boundaries, supply chain risk, isolation, privacy, abuse, and failure modes.
-              {% elif term.name == 'systems' %}Databases, runtimes, distributed systems, performance, kernels, and infrastructure mechanics.
-              {% elif term.name == 'other' %}A temporary holding lane for worthwhile notes that do not fit the stable taxonomy yet. Audit this when it passes 20 notes.
-              {% endif %}
-            </p>
-          </article>
-        {% endif %}
-      {% endfor %}
-    </div>
-  </section>
+<h1 class="heading">Topics</h1>
+<div class="topics">
+{% for topic in terms %}
+  <section><div class="row"><h2><a href="{{ topic.permalink }}">{{ ui::label(name=topic.name) }} ({{ topic.pages | length }})</a></h2><a href="{{ topic.permalink }}rss.xml">RSS</a></div>
+  {% for item in topic.pages | slice(end=2) %}<p><a href="{{ item.permalink }}">{{ item.title }}</a></p>{% endfor %}</section>
+{% endfor %}
+</div>
+{# Inert, same-origin search index. Only rendered public fields, never page.extra as a whole. #}
+<template id="catalog">
+{% for kind in ['notes','digests'] %}
+  {% set section = get_section(path=kind ~ '/_index.md') %}
+  {% for item in section.pages %}
+    <a href="{{ item.path }}" data-kind="{{ kind }}" data-tags="{{ item.taxonomies.tags | default(value=[]) | join(sep=',') }}" data-date="{{ item.date | date(format='%Y-%m-%d') }}"><b>{{ item.title }}</b> {% if item.extra.source_url %}{{ item.extra.source_url | split(pat="/") | nth(n=2) }}{% endif %} {{ item.extra.why_it_matters | default(value='') }} {{ item.content | striptags | replace(from="&amp;",to="&") }}</a>
+  {% endfor %}
+{% endfor %}
+</template>
 {% endblock content %}

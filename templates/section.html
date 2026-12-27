@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "components.html" as ui %}
 {% block title %}{{ section.title }} · {{ config.title }}{% endblock title %}
 {% block social_meta %}
   {% set social_title = section.title ~ " · " ~ config.title %}
@@ -24,78 +25,12 @@
   <meta name="twitter:image" content="{{ get_url(path='social-card.png') }}">
 {% endblock social_meta %}
 {% block content %}
-  {% if section.title == "Notes" %}
-    {% set notes_meta = get_section(path="notes/_index.md") %}
-    {% set section_count = notes_meta.pages | length %}
-  {% elif section.title == "Digests" %}
-    {% set digests_meta = get_section(path="digests/_index.md") %}
-    {% set section_count = digests_meta.pages | length %}
-  {% else %}
-    {% set section_count = section.pages | length %}
-  {% endif %}
-
-  <section class="hero">
-    <div>
-      <p class="hero-kicker">{{ config.extra.site_subtitle }}</p>
-      <h1>{{ section.title }}</h1>
-      <p class="hero-copy">{{ section.content | safe }}</p>
-    </div>
-    <div class="hero-actions">
-      {% if section.title == "Notes" %}
-        <a href="{{ get_url(path='tags') }}" class="button">Browse tags</a>
-        <a href="{{ get_url(path='notes/rss.xml') }}" class="button outline">Notes RSS</a>
-        <a href="{{ get_url(path='rss.xml') }}" class="button outline">All RSS</a>
-      {% elif section.title == "Digests" %}
-        <a href="{{ get_url(path='@/digests/_index.md') }}" class="button">Latest digest</a>
-        <a href="{{ get_url(path='digests/rss.xml') }}" class="button outline">Digests RSS</a>
-        <a href="{{ get_url(path='rss.xml') }}" class="button outline">All RSS</a>
-      {% endif %}
-    </div>
-    {% if section.title == "Digests" %}
-      <div class="counts"><span class="badge" data-variant="secondary">{{ section_count }} digests</span></div>
-    {% elif section.title == "Notes" %}
-      <div class="counts"><span class="badge">{{ section_count }} notes</span></div>
-    {% endif %}
-  </section>
-
-  {% if paginator %}
-    {% set note_pages = paginator.pages %}
-  {% else %}
-    {% set note_pages = section.pages %}
-  {% endif %}
-
-  <div class="story-list">
-    {% for page in note_pages %}
-      <article class="story">
-        <p class="story-meta">{{ page.date | date(format="%Y-%m-%d") }}</p>
-        <h2><a href="{{ page.permalink }}">{{ page.title | truncate(length=92) }}</a></h2>
-        {% if section.title == "Digests" %}
-          <p class="story-summary">{{ page.summary | default(value=page.description | default(value=page.content | striptags | replace(from="This week This week’s", to="This week’s") | replace(from="Intro This week’s", to="This week’s") | truncate(length=420))) }}</p>
-          <div class="story-footer">
-            <a href="{{ page.permalink }}" class="button small">Read digest</a>
-          </div>
-        {% elif page.extra and page.extra.why_it_matters %}
-          <p class="story-summary">{{ page.extra.why_it_matters | truncate(length=240) }}</p>
-          <div class="story-footer">
-            <a href="{{ page.permalink }}" class="button small">Read note</a>
-            {% if page.taxonomies.tags %}
-              {% for tag in page.taxonomies.tags %}
-                {% if loop.index <= 3 %}
-                  <a href="{{ get_taxonomy_url(kind='tags', name=tag) }}" class="badge outline">{% if tag == 'ai-infra' %}AI Infra{% elif tag == 'llm-research' %}LLM Research{% elif tag == 'developer-tools' %}Developer Tools{% elif tag == 'org-design' %}Org Design{% else %}{{ tag | replace(from='-', to=' ') | title }}{% endif %}</a>
-                {% endif %}
-              {% endfor %}
-            {% endif %}
-          </div>
-        {% else %}
-          <p class="story-summary">{{ page.summary | default(value=page.description | default(value=page.content | striptags | truncate(length=240))) }}</p>
-          <div class="story-footer">
-            <a href="{{ page.permalink }}" class="button small">Read note</a>
-          </div>
-        {% endif %}
-      </article>
-    {% endfor %}
-  </div>
-
+<div class="row heading"><h1>{{ section.title }}</h1><a href="{{ section.permalink }}rss.xml">{{ section.title }} RSS</a></div>
+<button data-search data-kind="{{ section.title | lower }}">Search {{ section.title | lower }} →</button>
+<div class="list">
+{% if paginator %}{% set items = paginator.pages %}{% else %}{% set items = section.pages %}{% endif %}
+{{ ui::entries(items=items) }}
+</div>
   {% if paginator %}
     <nav aria-label="Pagination">
       <menu class="buttons">
@@ -105,4 +40,5 @@
       </menu>
     </nav>
   {% endif %}
+
 {% endblock content %}
